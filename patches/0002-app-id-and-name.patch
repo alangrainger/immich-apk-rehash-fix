@@ -1,0 +1,19 @@
+diff --git a/mobile/android/app/build.gradle b/mobile/android/app/build.gradle
+index f2bb31091..340a98d88 100644
+--- a/mobile/android/app/build.gradle
++++ b/mobile/android/app/build.gradle
+@@ -37,12 +37,12 @@ android {
+   }
+ 
+   defaultConfig {
+-    applicationId "app.alextran.immich"
++    applicationId "io.github.alangrainger.immichrehash"
+     minSdk = 26
+     targetSdk = flutter.targetSdkVersion
+     versionCode flutter.versionCode
+     versionName flutter.versionName
+-    resValue "string", "app_name", "Immich"
++    resValue "string", "app_name", "Immich Rehash"
+   }
+ 
+   signingConfigs {
