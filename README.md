@@ -6,8 +6,6 @@ This is not an official Immich build and it is not affiliated with the Immich te
 
 **Can I trust this random APK?** I'm the creator of [Immich Public Proxy](https://github.com/alangrainger/immich-public-proxy), but you don't have to take my word for it. The [patches](patches) are about 150 changed lines, so you can read them in a few minutes. The [build workflow](.github/workflows/build.yml) is public: it checks out the official Immich release, applies the patches and builds the APK on GitHub's own runners. Every release carries a build attestation, so you can [verify](#verify-a-download) that your download came from that workflow and not from my laptop.
 
-> **Status: experimental.** The patched app has not yet completed its test period. Do not rely on it as your only backup.
-
 ## The problem
 
 Some camera apps (reported on OPPO, OnePlus and Xiaomi phones) write each new photo a second time, a few seconds after capture. The file content changes but its modified date does not.
