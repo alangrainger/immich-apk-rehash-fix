@@ -12,6 +12,9 @@ on:
         required: false
         default: false
         type: boolean
+  # Looks for a new Immich release. A scheduled run always publishes.
+  schedule:
+    - cron: '17 */6 * * *'
 
 concurrency:
   group: ${{ github.workflow }}
@@ -23,16 +26,18 @@ env:
   MISE_ENV: ci
 
 jobs:
-  # This job runs the upstream build scripts and their dependencies, so it gets no secrets.
-  # Without a keystore the upstream Gradle file signs the APK with a debug key.
-  build:
-    name: Build
+  # Decides what to build. A scheduled run builds only when Immich has a release that this
+  # repository does not have. A manual run always builds.
+  check:
+    name: Check for a new release
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 5
     permissions:
       contents: read
+      actions: write
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
+      build: ${{ steps.decide.outputs.build }}
     steps:
       - name: Resolve the Immich tag
         id: tag
@@ -50,6 +55,42 @@ jobs:
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
+      - name: Decide if a build is necessary
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          build=true
+          if [[ "$EVENT_NAME" == "schedule" ]]; then
+            releases=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName --jq '.[].tagName')
+            if grep -qxF "$TAG" <<< "$releases"; then
+              echo "Release $TAG exists already. Nothing to do."
+              build=false
+            fi
+          fi
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+
+      # GitHub disables a schedule after 60 days without repository activity.
+      # This call starts that period again.
+      - name: Keep the schedule alive
+        if: ${{ github.event_name == 'schedule' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/enable"
+
+  # This job runs the upstream build scripts and their dependencies, so it gets no secrets.
+  # Without a keystore the upstream Gradle file signs the APK with a debug key.
+  build:
+    name: Build
+    needs: check
+    if: ${{ needs.check.outputs.build == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
       - name: Check out the patches
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -59,7 +100,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: immich-app/immich
-          ref: ${{ steps.tag.outputs.tag }}
+          ref: ${{ needs.check.outputs.tag }}
           path: immich
           persist-credentials: false
 
@@ -120,8 +161,8 @@ jobs:
   # This job holds the release key. It runs no upstream code.
   release:
     name: Sign and release
-    needs: build
-    if: ${{ inputs.publish }}
+    needs: [check, build]
+    if: ${{ github.event_name == 'schedule' || inputs.publish }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -129,14 +170,15 @@ jobs:
       id-token: write
       attestations: write
     env:
-      TAG: ${{ needs.build.outputs.tag }}
-      APK: immich-rehash-fix-${{ needs.build.outputs.tag }}.apk
+      TAG: ${{ needs.check.outputs.tag }}
+      APK: immich-rehash-fix-${{ needs.check.outputs.tag }}.apk
     steps:
       - name: Stop if the release exists
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+          releases=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName --jq '.[].tagName')
+          if grep -qxF "$TAG" <<< "$releases"; then
             echo "::error::Release $TAG exists already"
             exit 1
           fi

@@ -40,7 +40,7 @@ Two things differ from the pull requests:
 2. Download the APK from the [latest release](../../releases/latest) and install it.
 3. Log in and select your backup albums again.
 
-To get updates, add this repository to [Obtainium](https://github.com/ImranR98/Obtainium).
+To get updates, add this repository to [Obtainium](https://github.com/ImranR98/Obtainium). The workflow looks for a new Immich release every 6 hours and publishes a patched build of it.
 
 ## Verify a download
 
