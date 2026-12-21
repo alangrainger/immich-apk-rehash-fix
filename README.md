@@ -14,6 +14,12 @@ The Immich app hashes each file once. If it hashes a photo before the second wri
 
 Clearing the app data only repairs photos that already exist. New photos get stuck again.
 
+Upstream reports of this problem:
+
+- [immich-app/immich#28576](https://github.com/immich-app/immich/issues/28576) - the open issue that collects the reports. Both pull requests below target it.
+- [immich-app/immich#30374](https://github.com/immich-app/immich/issues/30374) - the root-cause analysis. Closed as a duplicate of #28576.
+- [immich-app/immich#22024](https://github.com/immich-app/immich/issues/22024) - an earlier report of the same symptom. Closed as a duplicate of #28576.
+
 ## The fix
 
 The patch in [`patches/`](patches) contains the logic of two open upstream pull requests:
