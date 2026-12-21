@@ -183,7 +183,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          fingerprint=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' certs.txt)
+          fingerprint=$(sed -n 's/^.*certificate SHA-256 digest: //p' certs.txt | head -n 1)
+          if [[ ! "$fingerprint" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::Could not read the certificate fingerprint"
+            exit 1
+          fi
           cat > notes.md <<EOF
           Immich $TAG with the rehash fix. Not an official Immich build.
 
