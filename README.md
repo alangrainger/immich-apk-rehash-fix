@@ -4,7 +4,7 @@ A patched build of the [Immich](https://github.com/immich-app/immich) Android ap
 
 This is not an official Immich build and it is not affiliated with the Immich team.
 
-**Can I trust this random APK?** I'm the creator of [Immich Public Proxy](https://github.com/alangrainger/immich-public-proxy), but you don't have to take my word for it. The [patches](patches) are about 150 changed lines, so you can read them in a few minutes. The [build workflow](.github/workflows/build.yml) is public: it checks out the official Immich release, applies the patches and builds the APK on GitHub's own runners. Every release carries a build attestation, so you can [verify](#verify-a-download) that your download came from that workflow and not from my laptop.
+**Can I trust this random APK?** If it helps, I'm the creator of [Immich Public Proxy](https://github.com/alangrainger/immich-public-proxy). The [patches](patches) are about 150 changed lines, so you can read them in a few minutes. The [build workflow](.github/workflows/build.yml) is public: it checks out the official Immich release, applies the patches and builds the APK on GitHub's own runners. Every release carries a build attestation, so you can [verify](#verify-a-download) that your download came from that workflow and not from my laptop.
 
 ## The problem
 
